@@ -1,3 +1,4 @@
+import functools
 import gradio as gr
 
 def custom_load(name: str, src: dict, **kwargs):
@@ -50,6 +51,17 @@ try:
         "gpt-4o-mini-realtime-preview",
         "gpt-4o-mini-realtime-preview-2024-12-17",
         "o3-mini-2025-01-31"
+    ]})
+    forge_registry = functools.partial(
+        openai_registry,
+        api_key_env="FORGE_API_KEY",
+        base_url="https://api.forge.tensorblock.co/v1",
+        base_url_env="FORGE_API_BASE",
+        display_name="Forge",
+    )
+    registry.update({f"forge:{k}": forge_registry for k in [
+        "OpenAI/gpt-4o-mini",
+        "OpenAI/gpt-4o"
     ]})
 except ImportError:
     pass

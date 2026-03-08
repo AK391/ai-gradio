@@ -21,6 +21,7 @@ A Python package that makes it easy for developers to create machine learning ap
 | Provider | Models |
 |----------|---------|
 | OpenAI | gpt-4-turbo, gpt-4, gpt-3.5-turbo |
+| Forge | OpenAI/gpt-4o-mini, OpenAI/gpt-4o |
 | Anthropic | claude-3-opus, claude-3-sonnet, claude-3-haiku |
 | Gemini | gemini-pro, gemini-pro-vision, gemini-2.0-flash-exp |
 | Groq | llama-3.2-70b-chat, mixtral-8x7b-chat |
@@ -57,6 +58,7 @@ pip install 'ai-gradio[all]'
 pip install 'ai-gradio[crewai]'     # CrewAI support
 pip install 'ai-gradio[lumaai]'     # LumaAI support
 pip install 'ai-gradio[xai]'        # XAI/Grok support
+pip install 'ai-gradio[forge]'      # Forge support
 pip install 'ai-gradio[cohere]'     # Cohere support
 pip install 'ai-gradio[sambanova]'  # SambaNova support
 pip install 'ai-gradio[hyperbolic]' # Hyperbolic support
@@ -83,6 +85,7 @@ export TAVILY_API_KEY=<your token>  # Required for Langchain agents
 # Additional Providers (as needed)
 export LUMAAI_API_KEY=<your token>
 export XAI_API_KEY=<your token>
+export FORGE_API_KEY=<your token>
 export COHERE_API_KEY=<your token>
 # ... (other provider keys)
 
@@ -314,7 +317,6 @@ pip install 'ai-gradio[all]'
 
 ## Contributing
 Contributions are welcome! Please feel free to submit a Pull Request.
-
 
 
 

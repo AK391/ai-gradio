@@ -2,6 +2,7 @@ import os
 import asyncio
 import base64
 import time
+import functools
 from threading import Event, Thread
 import re
 
@@ -192,10 +193,13 @@ def update_chatbot(chatbot: list[dict], response):
     chatbot.append({"role": "assistant", "content": response.transcript})
     return chatbot
 
-def get_fn(api_key: str, model: str):
+def get_fn(api_key: str, model: str, base_url: str | None = None):
     # Return the function instead of executing it
     def chat_fn(message, history):
-        client = OpenAI(api_key=api_key)
+        client_kwargs = {"api_key": api_key}
+        if base_url:
+            client_kwargs["base_url"] = base_url
+        client = OpenAI(**client_kwargs)
         messages = []
         for user_msg, assistant_msg in history:
             messages.append({"role": "user", "content": user_msg})
@@ -224,12 +228,27 @@ def demo_card_click(evt: gr.EventData):
     index = evt._data['component']['index']
     return DEMO_LIST[index]['description']
 
-def registry(name: str, token: str | None = None, twilio_sid: str | None = None, twilio_token: str | None = None, enable_voice: bool = False, coder: bool = False, **kwargs):
-    api_key = token or os.environ.get("OPENAI_API_KEY")
+def registry(
+    name: str,
+    token: str | None = None,
+    twilio_sid: str | None = None,
+    twilio_token: str | None = None,
+    enable_voice: bool = False,
+    coder: bool = False,
+    api_key_env: str = "OPENAI_API_KEY",
+    base_url: str | None = None,
+    base_url_env: str | None = None,
+    display_name: str = "OpenAI",
+    **kwargs,
+):
+    api_key = token or os.environ.get(api_key_env)
     if not api_key:
-        raise ValueError("OPENAI_API_KEY environment variable is not set.")
+        raise ValueError(f"{api_key_env} environment variable is not set.")
 
     model = name if name else "gpt-4"
+    resolved_base_url = base_url
+    if base_url_env:
+        resolved_base_url = os.environ.get(base_url_env) or base_url
     
     if coder:
         interface = gr.Blocks(css="""
@@ -306,9 +325,9 @@ def registry(name: str, token: str | None = None, twilio_sid: str | None = None,
                         # Left Column
                         with antd.Col(span=24, md=8):
                             with antd.Flex(vertical=True, gap="middle", wrap=True):
-                                header = gr.HTML("""
+                                header = gr.HTML(f"""
                                     <div class="left_header">
-                                        <h1>OpenAI Code Generator</h1>
+                                        <h1>{display_name} Code Generator</h1>
                                     </div>
                                 """)
                                 
@@ -428,8 +447,13 @@ def registry(name: str, token: str | None = None, twilio_sid: str | None = None,
             )
             reasoning_modal.cancel(lambda: gr.update(open=False), outputs=[reasoning_modal])
             
-            btn.click(
+            generate_code_fn = functools.partial(
                 generate_code,
+                api_key_env=api_key_env,
+                base_url=resolved_base_url,
+            )
+            btn.click(
+                generate_code_fn,
                 inputs=[input, image_input, setting, history, model_name],
                 outputs=[code_output, history, preview, state_tab, code_drawer]
             )
@@ -450,8 +474,8 @@ def registry(name: str, token: str | None = None, twilio_sid: str | None = None,
             
             with gr.Row(visible=show_api_input) as api_key_row:
                 api_key_input = gr.Textbox(
-                    label="OpenAI API Key",
-                    placeholder="Enter your OpenAI API Key",
+                    label=f"{display_name} API Key",
+                    placeholder=f"Enter your {display_name} API Key",
                     value=api_key,
                     type="password",
                 )
@@ -480,7 +504,7 @@ def registry(name: str, token: str | None = None, twilio_sid: str | None = None,
     else:
         # New chat interface implementation
         interface = gr.ChatInterface(
-            fn=get_fn(api_key, model),
+            fn=get_fn(api_key, model, base_url=resolved_base_url),
             **kwargs
         )
 
@@ -498,13 +522,16 @@ def send_to_preview(code):
     data_uri = f"data:text/html;charset=utf-8;base64,{encoded_html}"
     return f'<iframe src="{data_uri}" width="100%" height="920px"></iframe>'
 
-def generate_code(query, image, setting, history, model):
+def generate_code(query, image, setting, history, model, api_key_env: str = "OPENAI_API_KEY", base_url: str | None = None):
     # Get api_key from environment
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get(api_key_env)
     if not api_key:
-        raise ValueError("OPENAI_API_KEY environment variable is not set.")
+        raise ValueError(f"{api_key_env} environment variable is not set.")
         
-    client = OpenAI(api_key=api_key)
+    client_kwargs = {"api_key": api_key}
+    if base_url:
+        client_kwargs["base_url"] = base_url
+    client = OpenAI(**client_kwargs)
     messages = []
     messages.append({
         "role": "system", 
