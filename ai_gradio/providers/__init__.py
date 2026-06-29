@@ -581,6 +581,18 @@ except ImportError:
     pass
 
 try:
+    from .requesty_gradio import registry as requesty_registry
+    registry.update({f"requesty:{k}": requesty_registry for k in [
+       "openai/gpt-4o",
+       "openai/gpt-4o-mini",
+       "anthropic/claude-sonnet-4-5",
+       "google/gemini-2.5-flash",
+       "deepseek/deepseek-chat",
+    ]})
+except ImportError:
+    pass
+
+try:
     from .huggingface_gradio import registry as huggingface_registry
     registry.update({f"huggingface:{k}": huggingface_registry for k in [
         # Text Generation Models

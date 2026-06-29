@@ -163,6 +163,10 @@ openrouter = [
     "openai>=1.58.1"
 ]
 
+requesty = [
+    "openai>=1.58.1"
+]
+
 huggingface = [
     "huggingface-hub>=0.29.1"
 ]

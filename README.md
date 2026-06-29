@@ -34,6 +34,7 @@ A Python package that makes it easy for developers to create machine learning ap
 | Qwen | Language | qwen-turbo, qwen-plus, qwen-max |
 | Browser | Automation | browser-use-agent |
 | Cua | Computer-Use | OpenAI Computer-Use Preview |
+| Requesty | Gateway | openai/gpt-4o, openai/gpt-4o-mini, anthropic/claude-sonnet-4-5 |
 
 ## Installation
 
@@ -47,6 +48,7 @@ pip install 'ai-gradio[openai]'     # OpenAI support
 pip install 'ai-gradio[gemini]'     # Google Gemini support
 pip install 'ai-gradio[anthropic]'  # Anthropic Claude support
 pip install 'ai-gradio[groq]'       # Groq support
+pip install 'ai-gradio[requesty]'   # Requesty (OpenAI-compatible gateway) support
 
 # Install all providers
 pip install 'ai-gradio[all]'
